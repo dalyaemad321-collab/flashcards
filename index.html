@@ -1,0 +1,142 @@
+```
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>كروت المذاكرة</title>
+  <style>
+    body {
+      background: #f3f0ff;
+      font-family: Tahoma, Arial, sans-serif;
+      text-align: center;
+      padding: 30px;
+    }
+    h1 { color: #4b2e83; }
+    .card {
+      background: white;
+      max-width: 520px;
+      margin: 0 auto 25px;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(75, 46, 131, 0.15);
+    }
+    #question { font-size: 22px; color: #333333; margin-bottom: 20px; }
+    #answer {
+      font-size: 20px; color: #4b2e83; background: #f3f0ff;
+      padding: 15px; border-radius: 10px; margin-bottom: 15px;
+    }
+    button {
+      font-size: 18px; padding: 12px 24px; margin: 5px;
+      background: #4b2e83; color: white; border: none;
+      border-radius: 10px; cursor: pointer;
+    }
+    #counter { color: #777777; font-size: 16px; }
+    .form {
+      background: white; max-width: 520px; margin: 0 auto 25px;
+      padding: 20px; border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(75, 46, 131, 0.10);
+    }
+    .form p { color: #4b2e83; font-size: 16px; margin: 10px 0 5px; }
+    input {
+      font-size: 16px; padding: 10px; width: 90%;
+      border: 2px solid #dddddd; border-radius: 8px; margin-bottom: 10px;
+    }
+    #musicBtn { background: #8b6fc4; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>كروت المذاكرة</h1>
+
+  <div class="card">
+    <p id="question"></p>
+    <p id="answer" class="hidden"></p>
+    <button id="showBtn">وريني الإجابة</button>
+    <button id="nextBtn" class="hidden">الكارت اللي بعده</button>
+  </div>
+
+  <p id="counter"></p>
+
+  <div class="form">
+    <p>ضيفي كارت جديد:</p>
+    <input id="newQ" type="text" placeholder="السؤال">
+    <input id="newA" type="text" placeholder="الإجابة">
+    <button id="addBtn">ضيفي الكارت</button>
+  </div>
+
+  <audio id="bg" loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+  <button id="musicBtn">شغّلي الموسيقى</button>
+
+  <script>
+    const defaultCards = [
+      { q: "إيه معنى Computer Vision؟", a: "إن الكمبيوتر يشوف الصورة ويفهم اللي فيها." },
+      { q: "إيه هو الـHTML؟", a: "اللغة اللي بتكتبي بيها محتوى الصفحة." },
+      { q: "إيه وظيفة الـCSS؟", a: "بتظبط الشكل: الألوان والخطوط والمسافات." }
+    ];
+
+    let cards;
+    try {
+      cards = JSON.parse(localStorage.getItem("cards") || "null");
+    } catch (e) {
+      cards = null;
+    }
+    if (!Array.isArray(cards) || cards.length === 0) {
+      cards = defaultCards;
+    }
+
+    let i = 0;
+
+    function save() {
+      localStorage.setItem("cards", JSON.stringify(cards));
+    }
+
+    function showCard() {
+      document.getElementById("question").innerText = cards[i].q;
+      document.getElementById("answer").innerText = cards[i].a;
+      document.getElementById("answer").classList.add("hidden");
+      document.getElementById("showBtn").classList.remove("hidden");
+      document.getElementById("nextBtn").classList.add("hidden");
+      document.getElementById("counter").innerText = "كارت " + (i + 1) + " من " + cards.length;
+    }
+
+    document.getElementById("showBtn").onclick = function() {
+      document.getElementById("answer").classList.remove("hidden");
+      document.getElementById("showBtn").classList.add("hidden");
+      document.getElementById("nextBtn").classList.remove("hidden");
+    };
+
+    document.getElementById("nextBtn").onclick = function() {
+      i = i + 1;
+      if (i >= cards.length) { i = 0; }
+      showCard();
+    };
+
+    document.getElementById("addBtn").onclick = function() {
+      const q = document.getElementById("newQ").value;
+      const a = document.getElementById("newA").value;
+      if (q === "" || a === "") { return; }
+      cards.push({ q: q, a: a });
+      save();
+      document.getElementById("newQ").value = "";
+      document.getElementById("newA").value = "";
+      i = cards.length - 1;
+      showCard();
+    };
+const bg = document.getElementById("bg");
+    document.getElementById("musicBtn").onclick = function() {
+      if (bg.paused) {
+        bg.play();
+        this.innerText = "وقفي الموسيقى";
+      } else {
+        bg.pause();
+        this.innerText = "شغّلي الموسيقى";
+      }
+    };
+
+    showCard();
+  </script>
+</body>
+</html>
+```
